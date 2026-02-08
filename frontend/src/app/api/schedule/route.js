@@ -1,14 +1,24 @@
 import { readFile } from 'fs/promises';
 import path from 'path';
 
-const DATA = path.join(process.cwd(), '..', 'data');
+// Prefer repo data/ (local dev); fallback to public/ for Vercel
+function schedulePaths() {
+  const cwd = process.cwd();
+  return [
+    path.join(cwd, '..', 'data', 'config', 'schedule.json'),
+    path.join(cwd, 'public', 'schedule.json'),
+  ];
+}
+
+const defaultSchedule = { sources: [], merge_script: 'jobs/run.js', merge: '' };
 
 export async function GET() {
-  try {
-    const raw = await readFile(path.join(DATA, 'config', 'schedule.json'), 'utf8');
-    const data = JSON.parse(raw);
-    return Response.json(data);
-  } catch (e) {
-    return Response.json({ sources: [], merge_script: 'jobs/run.js', merge: '' }, { status: 200 });
+  for (const filePath of schedulePaths()) {
+    try {
+      const raw = await readFile(filePath, 'utf8');
+      const data = JSON.parse(raw);
+      return Response.json(data);
+    } catch (_) {}
   }
+  return Response.json(defaultSchedule, { status: 200 });
 }

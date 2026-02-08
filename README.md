@@ -60,6 +60,19 @@ See each folder’s README for details.
 
 ---
 
+## Deploy on Vercel
+
+Yes. The app is Vercel-friendly:
+
+- **Web3** — Wallet connection (wagmi/viem) and chain reads use the **browser** and Flare’s public RPC; no server-side node or secrets required for read-only flows.
+- **Contract addresses** — Set the five `NEXT_PUBLIC_*` env vars in the Vercel project (same as `frontend/.env.local`). Users connect their own wallet and sign on Flare Coston2.
+- **Data** — API routes for pubs and schedule read from `../data` when present (local dev) and fall back to `frontend/public/` (bundled `pubs_merged.json` and `schedule.json`) so the deployed app works with **Root Directory** = `frontend`.
+- **Pipeline** — Start/stop live pipeline is local-only (spawns a process and writes to disk). On Vercel the pipeline page still loads; start/stop is effectively disabled. To refresh demo data, run the data pipeline locally and copy updated files into `frontend/public/` if needed.
+
+**Steps:** Connect the repo to Vercel → set Root Directory to `frontend` → add the five contract address env vars → deploy.
+
+---
+
 ## Local setup
 
 - **data/** — Copy `data/.env.example` to `data/.env` if using APIs that need keys.
